@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Εργαστήριο ΤΝ με τον Μπιπ</title>
+<meta name="claude:search" content="Διαδραστικό εργαστήριο Τεχνητής Νοημοσύνης για παιδιά 10-12 ετών, στα ελληνικά. Το παιδί εκπαιδεύει ένα ρομπότ: του δίνει παραδείγματα για να προβλέπει τον καιρό για παραλία, του μαθαίνει να αναγνωρίζει σχέδια, εκπαιδεύει πρόβλεψη λέξεων σαν πληκτρολόγιο κινητού, παίζει κουίζ για τις εφαρμογές της ΤΝ και κερδίζει δίπλωμα. Φωτεινά χρώματα, καρτουνίστικο ρομπότ, σήματα προόδου.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Commissioner:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a children's science lab, bright and playful but with working tools
+   IDEA a lab notebook with stations; she trains a cartoon robot called Μπιπ and collects stamps
+   PICTURE the robot in the hero; each station's live experiment drawn large (map of predictions, pixel pad, phone)
+   COLOUR sun yellow field, ink navy, coral = "ναι"/class A, electric blue = "όχι"/robot, green for patterns
+   TYPE Comfortaa (rounded, has Greek) for display + Commissioner for text
+   LAYOUT hero title + stamps beside robot; sticky station tabs; each station = experiment left, controls right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10142b);--ink:light-dark(#16193a,#eef0ff);--mute:light-dark(#585d7e,#aab0d8);--sun:light-dark(#ffcc29,#262b63);--panel:light-dark(#f3f4fb,#181d42);--line:light-dark(#d6d9ee,#30366a);--a:light-dark(#ff5252,#ff7070);--b:light-dark(#2e6bff,#5d8eff);--c:light-dark(#0fa36d,#2fd096);--y:#ffcc29;--rob:#16193a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Comfortaa,Commissioner,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px}
+p{margin:.5em 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--sun);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center}
+.hero .lede{font-size:19px;max-width:34em}
+.robo{position:relative;max-width:420px;justify-self:center;width:100%}
+.robo svg{width:100%;height:auto;display:block}
+.bubble{position:relative;background:var(--bg);border:3px solid var(--ink);border-radius:22px;padding:12px 16px;font-weight:600;margin-bottom:8px}
+.bubble::after{content:"";position:absolute;left:46%;bottom:-14px;width:22px;height:22px;background:var(--bg);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.eye{animation:none}}
+.stamps{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:20px}
+.stamp{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;text-align:center;font-size:13px;line-height:1.25;font-weight:600}
+.stamp i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:3px dashed color-mix(in srgb,var(--ink) 45%,transparent);color:color-mix(in srgb,var(--ink) 50%,transparent)}
+.stamp.on i{border:3px solid var(--ink);color:var(--ink);background:var(--bg)}
+.stamp svg{width:28px;height:28px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;margin-top:18px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px max(5vw,16px)}
+.nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px}
+.nav a:hover,.nav a:focus-visible{background:var(--panel)}
+.scroll{overflow-x:auto;scrollbar-width:none}
+.alt{background:var(--panel)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:22px}
+.head p{font-size:17.5px;margin:0}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--bg);margin-bottom:10px}
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.box{background:var(--bg);border:2px solid var(--ink);border-radius:22px;padding:18px}
+.alt .box{background:var(--bg)}
+.fig{position:relative;min-height:400px;border:2px solid var(--ink);border-radius:22px;background:var(--bg);overflow:hidden;cursor:crosshair;touch-action:manipulation}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:600 13px Commissioner,system-ui,sans-serif;fill:var(--ink)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px Commissioner,system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn:focus-visible,.px:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.big{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.seg{display:grid;gap:8px}
+.row .btn .dot{display:inline-block;vertical-align:-2px;margin-right:8px}
+.seg .btn{text-align:left;display:flex;align-items:center;gap:10px}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid var(--ink)}
+.sq{border-radius:4px}
+.temp{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.temp output{font:700 40px Comfortaa,Commissioner,sans-serif;min-width:2.6em;font-variant-numeric:tabular-nums}
+.say{background:var(--panel);border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:600;min-height:3.2em}
+.say b{font-size:18px}
+.small{font-size:14px;color:var(--mute)}
+label{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+input[type=text],textarea{font:16px Commissioner,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:200px;resize:vertical;line-height:1.45}
+.try{border-left:5px solid var(--y);padding:4px 0 4px 14px;margin-top:14px}
+.pad{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;aspect-ratio:1;width:100%;max-width:400px;margin:0 auto;background:var(--line);border:3px solid var(--ink);border-radius:16px;padding:3px;touch-action:none;user-select:none}
+.px{background:var(--bg);border-radius:4px}
+.px.on{background:var(--c)}
+.classes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.cls{background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:12px}
+.cls input{font-weight:700;padding:6px 10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;min-height:42px}
+.thumbs button{padding:0;border:2px solid var(--line);border-radius:6px;background:var(--bg);width:40px;height:40px;cursor:pointer}
+.thumbs svg{width:100%;height:100%;display:block}
+.cls .btn{width:100%;font-size:14px;padding:0 8px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-weight:600}
+.bar span:nth-child(2){height:18px;border-radius:9px;background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .4s}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.phone{max-width:340px;margin:0 auto;border:10px solid var(--rob);border-radius:40px;background:var(--bg);height:540px;display:flex;flex-direction:column;overflow:hidden}
+.phone .bar0{display:flex;justify-content:space-between;padding:8px 18px 6px;font-size:13px;font-weight:700}
+.chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.msg{max-width:82%;padding:8px 12px;border-radius:18px;font-size:15px;overflow-wrap:anywhere}
+.msg.in{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.out{background:var(--b);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.sugg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.sugg button{min-height:44px;border:0;background:none;color:var(--ink);font:600 15px Commissioner,system-ui,sans-serif;cursor:pointer;border-right:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.sugg button:last-child{border-right:0}
+.sugg button:first-child{color:var(--b)}
+.compose{display:flex;gap:6px;padding:8px}
+.compose input{border-radius:999px;padding:8px 14px}
+.compose .btn{flex:none;background:var(--b);color:#fff;border-color:var(--b)}
+.why{font-size:15px}
+.why code{font:600 15px Commissioner,system-ui,sans-serif;background:var(--panel);padding:1px 6px;border-radius:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{position:relative;padding:18px;border-radius:22px;background:var(--panel);border:2px solid var(--ink)}
+.step svg{width:64px;height:64px;display:block;margin-bottom:8px}
+.step p{margin:4px 0 0;font-size:15.5px}
+.domains{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dom{border:2px solid var(--ink);border-radius:20px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.dom .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;border:2px solid var(--ink)}
+.dom .ic svg{width:30px;height:30px}
+.dom p{font-size:15px;margin:0}
+.dom dl{margin:6px 0 0;font-size:14.5px}
+.dom dt{font-weight:700;margin-top:6px}
+.dom dd{margin:0}
+.quiz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.card{border:3px solid var(--ink);border-radius:24px;background:var(--bg);padding:22px;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.card .q{font-family:Comfortaa,Commissioner,sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,26px);line-height:1.3}
+.card .n{font-size:14px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.picks{display:grid;gap:8px}
+.picks .btn{display:flex;align-items:center;gap:10px;text-align:left}
+.picks .btn.ok{background:var(--c);color:#fff;border-color:var(--c)}
+.picks .btn.no{background:var(--a);color:#fff;border-color:var(--a)}
+.myths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.myth{border:2px solid var(--ink);border-radius:20px;padding:16px;background:var(--bg)}
+.myth p.s{font-weight:700;font-size:17px;margin:0 0 10px}
+.myth .ans{margin-top:10px;font-size:15.5px}
+.myth .ans b{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;margin-right:6px}
+.diploma{max-width:760px;margin:0 auto;background:var(--bg);border:3px solid var(--ink);border-radius:28px;padding:clamp(20px,4vw,40px);text-align:center;box-shadow:10px 10px 0 var(--y)}
+.diploma .who{font-family:Comfortaa,Commissioner,sans-serif;font-weight:700;font-size:clamp(28px,4vw,40px);border-bottom:3px dotted var(--ink);display:inline-block;min-width:60%;padding:6px 10px;margin:10px 0}
+.diploma .stamps{justify-content:center}
+.diploma label{display:block;margin-top:20px;text-align:left}
+details{border-top:2px solid var(--line);padding-top:14px;margin-top:10px}
+summary{font-weight:700;cursor:pointer;font-size:18px;min-height:44px;display:flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;z-index:9;transition:transform .35s;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:1000px){.domains{grid-template-columns:repeat(2,minmax(0,1fr))}.domains .dom:last-child{grid-column:1/-1}}
+@media(max-width:860px){.lab,.quiz,.head{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr)}.robo{max-width:300px;order:2}.hero .txt{display:contents}.hero h1{order:1}.hero .rest{order:3}.classes,.myths,.domains{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}.steps{grid-template-columns:minmax(0,1fr)}.stamp{width:76px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <div class="txt">
+      <h1>Γίνε εκπαιδεύτρια μηχανών</h1>
+      <div class="rest">
+        <p class="lede">Ο Μπιπ είναι ένα ρομπότ που δεν ξέρει απολύτως τίποτα. Σε πέντε σταθμούς θα του δώσεις δεδομένα, θα τον βοηθήσεις να βρει μοτίβα και θα δεις αν οι προβλέψεις του βγαίνουν σωστές. Έτσι ακριβώς μαθαίνει και η Τεχνητή Νοημοσύνη (ΤΝ) γύρω μας.</p>
+        <div class="stamps" id="stampsTop"></div>
+        <a class="go" href="#s1">Ξεκίνα από τον πρώτο σταθμό</a>
+      </div>
+    </div>
+    <div class="robo">
+      <div class="bubble" id="robSay">Γεια! Είμαι ο Μπιπ. Δεν ξέρω τίποτα ακόμα. Θα με μάθεις;</div>
+      <svg viewBox="0 0 300 300" aria-label="Ο Μπιπ, ένα χαρούμενο μπλε ρομπότ" role="img">
+        <ellipse cx="150" cy="288" rx="92" ry="10" fill="#16193a" opacity=".18"/>
+        <line x1="150" y1="58" x2="150" y2="24" stroke="#16193a" stroke-width="5"/>
+        <circle cx="150" cy="20" r="11" fill="#ff5252" stroke="#16193a" stroke-width="4"/>
+        <circle cx="54" cy="122" r="15" fill="#ff5252" stroke="#16193a" stroke-width="4"/>
+        <circle cx="246" cy="122" r="15" fill="#ff5252" stroke="#16193a" stroke-width="4"/>
+        <rect x="58" y="56" width="184" height="132" rx="36" fill="#2e6bff" stroke="#16193a" stroke-width="5"/>
+        <path d="M84 70h112a26 26 0 0 1 26 18" stroke="#9cb8ff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="82" y="82" width="136" height="84" rx="22" fill="#10142b"/>
+        <rect class="eye" x="110" y="100" width="20" height="30" rx="10" fill="#ffcc29"/>
+        <rect class="eye" x="170" y="100" width="20" height="30" rx="10" fill="#ffcc29"/>
+        <path d="M126 144q24 16 48 0" stroke="#ffcc29" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <rect x="134" y="186" width="32" height="16" fill="#16193a"/>
+        <path d="M88 214q-34 10-44 44" stroke="#16193a" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M212 214q34-6 42-50" stroke="#16193a" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <circle cx="44" cy="262" r="12" fill="#ffcc29" stroke="#16193a" stroke-width="4"/>
+        <circle cx="254" cy="160" r="12" fill="#ffcc29" stroke="#16193a" stroke-width="4"/>
+        <rect x="84" y="198" width="132" height="84" rx="26" fill="#2e6bff" stroke="#16193a" stroke-width="5"/>
+        <rect x="106" y="214" width="88" height="50" rx="10" fill="#fff" stroke="#16193a" stroke-width="3"/>
+        <rect x="118" y="238" width="12" height="18" rx="2" fill="#ff5252"/>
+        <rect x="138" y="228" width="12" height="28" rx="2" fill="#0fa36d"/>
+        <rect x="158" y="222" width="12" height="34" rx="2" fill="#ffcc29"/>
+        <rect x="178" y="232" width="8" height="24" rx="2" fill="#2e6bff"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Σταθμοί"><div class="scroll">
+  <a href="#how">Πώς μαθαίνει</a><a href="#s1">1 · Παραλία ή όχι;</a><a href="#s2">2 · Μάτια για μοτίβα</a><a href="#s3">3 · Το έξυπνο κινητό</a><a href="#s4">4 · Η ΤΝ γύρω μας</a><a href="#s5">5 · Μύθος ή αλήθεια</a><a href="#dip">Δίπλωμα</a>
+</div></nav>
+
+<section class="band" id="how">
+  <div class="in">
+    <div class="head"><h2>Η συνταγή κάθε έξυπνης μηχανής</h2><p>Μια μηχανή δεν «σκέφτεται» όπως εμείς. Κοιτάζει πάρα πολλά παραδείγματα, βρίσκει τι μοιάζει με τι και μετά μαντεύει. Αν κάνει λάθος, της δίνουμε καλύτερα παραδείγματα και ξαναπροσπαθεί.</p></div>
+    <div class="steps">
+      <div class="step"><svg viewBox="0 0 64 64"><rect x="6" y="10" width="22" height="22" rx="5" fill="var(--a)" stroke="var(--ink)" stroke-width="3"/><rect x="36" y="10" width="22" height="22" rx="5" fill="var(--b)" stroke="var(--ink)" stroke-width="3"/><rect x="6" y="38" width="22" height="18" rx="5" fill="var(--b)" stroke="var(--ink)" stroke-width="3"/><rect x="36" y="38" width="22" height="18" rx="5" fill="var(--a)" stroke="var(--ink)" stroke-width="3"/></svg><h3>Δεδομένα</h3><p>Πολλά παραδείγματα με ετικέτα: «αυτό είναι γάτα», «αυτό είναι σκύλος».</p></div>
+      <div class="step"><svg viewBox="0 0 64 64"><circle cx="18" cy="20" r="6" fill="var(--a)" stroke="var(--ink)" stroke-width="3"/><circle cx="26" cy="32" r="6" fill="var(--a)" stroke="var(--ink)" stroke-width="3"/><circle cx="44" cy="40" r="6" fill="var(--b)" stroke="var(--ink)" stroke-width="3"/><circle cx="50" cy="26" r="6" fill="var(--b)" stroke="var(--ink)" stroke-width="3"/><path d="M14 56L54 6" stroke="var(--ink)" stroke-width="3" stroke-dasharray="5 5"/></svg><h3>Εκπαίδευση</h3><p>Η μηχανή ψάχνει μοτίβα: τι κοινό έχουν τα παραδείγματα της ίδιας ομάδας.</p></div>
+      <div class="step"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="var(--y)" stroke="var(--ink)" stroke-width="3"/><text x="32" y="44" text-anchor="middle" style="font:700 32px Comfortaa,sans-serif;fill:#16193a">?</text></svg><h3>Πρόβλεψη</h3><p>Της δείχνουμε κάτι καινούργιο που δεν έχει ξαναδεί και μαντεύει τι είναι.</p></div>
+      <div class="step"><svg viewBox="0 0 64 64"><path d="M50 22A20 20 0 1 0 52 40" stroke="var(--c)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M42 20l10 2 2-10" stroke="var(--c)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Έλεγχος</h3><p>Εσύ λες αν είχε δίκιο. Με περισσότερα και καλύτερα δεδομένα, γίνεται πιο σωστή.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="s1">
+  <div class="in">
+    <div class="head"><div><span class="tag">Σταθμός 1 · Μαθαίνω από δεδομένα</span><h2>Πάμε παραλία σήμερα;</h2></div><p>Ο Μπιπ δεν ξέρει τι σημαίνει «ζέστη». Του δείχνεις μέρες: πόσους βαθμούς είχε και αν πήγατε παραλία. Όταν τον ρωτάς για μια καινούργια μέρα, θυμάται τις 3 πιο κοντινές μέρες που ξέρει και κάνει ό,τι έκαναν οι περισσότερες.</p></div>
+    <div class="lab">
+      <div class="fig" id="fig1" style="min-height:320px;cursor:pointer"><svg id="plot" aria-label="Θερμόμετρο με τις μέρες που έμαθε ο Μπιπ"></svg></div>
+      <div class="box">
+        <label for="t1">Πόσους βαθμούς έχει η μέρα;</label>
+        <div class="temp"><output id="tv">27°</output><input type="range" id="t1" min="10" max="40" value="27"></div>
+        <button class="btn big" id="ask1" style="width:100%">Μπιπ, πάμε παραλία;</button>
+        <div class="say" id="say1">Διάλεξε βαθμούς και ρώτα τον Μπιπ.</div>
+        <p style="margin:16px 0 6px;font-weight:700">Ή μάθε του αυτή τη μέρα:</p>
+        <div class="row" style="margin:0"><button class="btn" id="yes1"><span class="dot" style="background:var(--a)"></span>Ναι, πήγαμε παραλία</button><button class="btn" id="no1"><span class="dot sq" style="background:var(--b)"></span>Όχι, μείναμε σπίτι</button></div>
+        <div class="row"><button class="btn" id="mist">Βάλε ένα λάθος</button><button class="btn" id="clr1">Σβήσ' τα όλα</button><button class="btn" id="rst1">Τα αρχικά</button></div>
+        <div class="try"><b>Πειράματα:</b> Σβήσε όλες τις μέρες και ρώτα τον Μπιπ: τι γίνεται χωρίς δεδομένα; Μετά πάτα «Τα αρχικά», βάλε ένα λάθος και ρώτα για 33°. Βάλε και δεύτερο λάθος και ξαναρώτα. Τι άλλαξε;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="s2">
+  <div class="in">
+    <div class="head"><div><span class="tag">Σταθμός 2 · Αναγνωρίζω μοτίβα</span><h2>Δώσε στον Μπιπ μάτια</h2></div><p>Ζωγράφισε στο πλέγμα και αποθήκευσε το σχέδιο σε μια ομάδα. Όσο περισσότερα και πιο διαφορετικά παραδείγματα, τόσο καλύτερα βλέπει. Έτσι μαθαίνουν και τα προγράμματα που βοηθούν τους γιατρούς να «διαβάζουν» ακτινογραφίες.</p></div>
+    <div class="lab">
+      <div>
+        <div class="pad" id="pad" aria-label="Πλέγμα ζωγραφικής 10 επί 10"></div>
+        <div class="row" style="justify-content:center"><button class="btn" id="pen" aria-pressed="true">Μολύβι</button><button class="btn" id="eras" aria-pressed="false">Γόμα</button><button class="btn" id="wipe">Καθάρισε</button></div>
+      </div>
+      <div class="box">
+        <h3>Τι ζωγράφισα;</h3>
+        <button class="btn big" id="guess" style="margin-top:10px;width:100%">Μπιπ, μάντεψε!</button>
+        <div class="bars" id="bars"></div>
+        <div class="say" id="say2">Ζωγράφισε έναν κύκλο, μια γραμμή ή ένα Χ και πάτα «μάντεψε».</div>
+        <div class="try"><b>Πείραμα:</b> Άλλαξε το όνομα μιας ομάδας, π.χ. σε «Καρδιά» ή «Σπίτι», και δίδαξε στον Μπιπ ένα δικό σου σχήμα με τουλάχιστον 3 παραδείγματα.</div>
+      </div>
+    </div>
+    <div class="classes" id="classes"></div>
+    <p class="small">Πάτα ένα μικρό σχέδιο για να το σβήσεις από την ομάδα.</p>
+  </div>
+</section>
+
+<section class="band alt" id="s3">
+  <div class="in">
+    <div class="head"><div><span class="tag">Σταθμός 3 · Κάνω προβλέψεις</span><h2>Το πληκτρολόγιο που μαντεύει</h2></div><p>Όταν γράφεις στο κινητό, οι τρεις λέξεις πάνω από τα πλήκτρα είναι ΤΝ. Μετρά ποια λέξη ακολουθεί συνήθως ποια. Εδώ ο Μπιπ μαθαίνει μόνο από τις προτάσεις στα δεξιά, και μπορείς να τις αλλάξεις.</p></div>
+    <div class="lab">
+      <div>
+        <div class="phone">
+          <div class="bar0"><span>9:41</span><span>Μπιπ-Μήνυμα</span></div>
+          <div class="chat" id="chat"><div class="msg in">Γεια! Τι θα κάνουμε αύριο;</div></div>
+          <div class="sugg" id="sugg"></div>
+          <form class="compose" id="cmp"><input type="text" id="txt" autocomplete="off" placeholder="Γράψε ή πάτα μια πρόταση" aria-label="Μήνυμα"><button class="btn" type="submit">Στείλε</button></form>
+        </div>
+        <p class="why" id="why"></p>
+      </div>
+      <div class="box">
+        <label for="corpus">Τα δεδομένα του Μπιπ (μία πρόταση σε κάθε γραμμή)</label>
+        <textarea id="corpus" style="margin-top:8px"></textarea>
+        <div class="row"><button class="btn big" id="learn">Μάθε αυτές τις προτάσεις</button><button class="btn" id="rst3">Τα αρχικά</button></div>
+        <p class="small" id="stat3"></p>
+        <div class="try"><b>Πείραμα:</b> Πρόσθεσε πέντε φορές την πρόταση «πάμε για πίτσα απόψε» και πάτα «Μάθε». Γράψε «πάμε για» στο κινητό. Τι προτείνει τώρα πρώτο; Γιατί;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="s4">
+  <div class="in">
+    <div class="head"><div><span class="tag">Σταθμός 4 · Η ΤΝ στην καθημερινότητα</span><h2>Πού κρύβεται η ΤΝ;</h2></div><p>Κάθε εφαρμογή ΤΝ κάνει ό,τι έκανες κι εσύ: μαθαίνει από δεδομένα και προβλέπει. Διάβασε τις πέντε περιοχές και μετά παίξε το κουίζ.</p></div>
+    <div class="domains" id="domains"></div>
+    <div class="quiz">
+      <div class="card"><div class="n" id="qn"></div><div class="q" id="qt"></div><div class="say" id="qfb" hidden></div></div>
+      <div><div class="picks" id="picks"></div><div class="row"><button class="btn big" id="qnext" hidden>Επόμενο</button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="s5">
+  <div class="in">
+    <div class="head"><div><span class="tag">Σταθμός 5 · Ο κώδικας της εκπαιδεύτριας</span><h2>Μύθος ή αλήθεια;</h2></div><p>Μια καλή εκπαιδεύτρια ξέρει τι μπορεί και τι δεν μπορεί να κάνει η μηχανή της. Διάλεξε για κάθε πρόταση.</p></div>
+    <div class="myths" id="myths"></div>
+  </div>
+</section>
+
+<section class="band" id="dip">
+  <div class="in">
+    <div class="diploma">
+      <span class="tag">Εργαστήριο Τεχνητής Νοημοσύνης</span>
+      <h2>Δίπλωμα Εκπαιδεύτριας Μηχανών</h2>
+      <p style="margin-top:14px">Βεβαιώνεται ότι η</p>
+      <div class="who" id="who">…………</div>
+      <p>εκπαίδευσε με επιτυχία το ρομπότ Μπιπ και κέρδισε τα παρακάτω σήματα:</p>
+      <div class="stamps" id="stampsDip"></div>
+      <p class="small" id="dd"></p>
+      <label for="nm">Γράψε το όνομά σου</label>
+      <input type="text" id="nm" maxlength="40" autocomplete="given-name">
+      <p class="small">Για να το κρατήσεις, τράβηξε ένα στιγμιότυπο οθόνης.</p>
+    </div>
+    <details>
+      <summary>Για τον γονιό: πώς να το κάνετε μαζί</summary>
+      <p>Υπολογίστε περίπου 60 με 90 λεπτά, έναν σταθμό τη φορά. Η πρόοδος μένει αποθηκευμένη σε αυτόν τον υπολογιστή, οπότε μπορείτε να συνεχίσετε άλλη μέρα.</p>
+      <p><b>Ερωτήσεις για συζήτηση:</b></p>
+      <ul>
+        <li>Σταθμός 1: Γιατί ο Μπιπ δεν μπορεί να απαντήσει χωρίς παραδείγματα; Τι άλλο εκτός από τη ζέστη θα ήθελες να ξέρει (αέρας, κύματα, μέδουσες, σχολείο);</li>
+        <li>Σταθμός 2: Αν τον μάθαινες μόνο με μεγάλους κύκλους, θα αναγνώριζε έναν μικρό; Τι σημαίνει αυτό για ένα πρόγραμμα που βλέπει ακτινογραφίες;</li>
+        <li>Σταθμός 3: Οι προτάσεις του κινητού σου είναι ίδιες με του φίλου σου; Γιατί όχι;</li>
+        <li>Σταθμός 4: Ποια από τις πέντε εφαρμογές σε βοηθά περισσότερο; Ποια θα ήθελες να εφεύρεις;</li>
+        <li>Σταθμός 5: Ποιος είναι υπεύθυνος όταν μια ΤΝ κάνει λάθος; Τι προσωπικά στοιχεία δεν δίνουμε ποτέ;</li>
+      </ul>
+      <p><b>Βήμα παραπέρα:</b> Στο Teachable Machine της Google (teachablemachine.withgoogle.com) μπορείτε να εκπαιδεύσετε μοντέλο με την κάμερα, με την ίδια ακριβώς λογική.</p>
+    </details>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={b:{},name:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('tn-lab-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('tn-lab-v1',JSON.stringify(S))}catch(e){}};
+
+/* ---------- σήματα ---------- */
+const IC={
+ s1:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ s2:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+ s3:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+ s4:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ s5:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+const BADGES=[['s1','Κάνει προβλέψεις','var(--a)'],['s2','Βλέπει μοτίβα','var(--c)'],['s3','Μαντεύει λέξεις','var(--b)'],['s4','Βρίσκει την ΤΝ','var(--y)'],['s5','Ξεχωρίζει μύθους','var(--a)']];
+const SAYS=['Γεια! Είμαι ο Μπιπ. Δεν ξέρω τίποτα ακόμα. Θα με μάθεις;','Έμαθα το πρώτο μου κόλπο! Πάμε στο επόμενο;','Δύο σήματα! Τα κυκλώματά μου ζεσταίνονται.','Τρία σήματα! Γίνομαι όλο και πιο έξυπνος, χάρη σε σένα.','Τέσσερα! Μένει ένα ακόμα για το δίπλωμα.','Όλα τα σήματα! Είσαι πια επίσημη εκπαιδεύτρια μηχανών.'];
+function stamps(){return BADGES.map(([k,n,c])=>`<div class="stamp ${S.b[k]?'on':''}"><i style="${S.b[k]?'background:'+c:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></i>${n}</div>`).join('')}
+function renderBadges(){
+ $('#stampsTop').innerHTML=stamps();$('#stampsDip').innerHTML=stamps();
+ const n=BADGES.filter(b=>S.b[b[0]]).length;$('#robSay').textContent=SAYS[n];
+}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3200)}
+function earn(k){if(S.b[k])return;S.b[k]=true;save();renderBadges();toast('Νέο σήμα: '+BADGES.find(b=>b[0]===k)[1]+'!')}
+
+/* ---------- Σταθμός 1: οι 3 πιο κοντινές μέρες ---------- */
+const plot=$('#plot'),fig1=$('#fig1'),t1=$('#t1'),K=3;
+const SEED1=[[24,1],[27,1],[29,1],[31,1],[34,1],[37,1],[12,0],[15,0],[18,0],[20,0],[22,0]];
+const P={pts:[],asks:0,adds:0,hl:null};let G={};
+const reset1=()=>{P.pts=SEED1.map(([t,l])=>({t,l}));P.hl=null};reset1();
+const knn=t=>P.pts.map(p=>({p,d:Math.abs(p.t-t)})).sort((a,b)=>a.d-b.d).slice(0,Math.min(K,P.pts.length));
+const vote=t=>{const nb=knn(t),y=nb.filter(o=>o.p.l).length;return{nb,y,n:nb.length}};
+function draw1(){
+ const W=fig1.clientWidth,H=fig1.clientHeight,m={l:30,r:30},pw=W-m.l-m.r,sh=28,sy=H-92,cur=+t1.value;G={m,pw};
+ const X=t=>m.l+(t-10)/30*pw;let h='';
+ const lg2=W<520?{x:m.l,y:52}:{x:m.l+190,y:24};
+ h+=`<circle cx="${m.l+9}" cy="24" r="9" fill="var(--a)" stroke="var(--ink)" stroke-width="2.5"/><text x="${m.l+26}" y="29">μέρα για παραλία</text>`;
+ h+=`<rect x="${lg2.x}" y="${lg2.y-9}" width="18" height="18" rx="4" fill="var(--b)" stroke="var(--ink)" stroke-width="2.5"/><text x="${lg2.x+26}" y="${lg2.y+5}">μέρα για σπίτι</text>`;
+ h+=`<defs><clipPath id="clp"><rect x="${m.l}" y="${sy}" width="${pw}" height="${sh}" rx="14"/></clipPath></defs><g clip-path="url(#clp)"><rect x="${m.l}" y="${sy}" width="${pw}" height="${sh}" fill="var(--panel)"/>`;
+ if(P.pts.length){let a=10,c=null;for(let t=10;t<=40.001;t+=.5){const v=vote(t),k=v.y*2>v.n?'a':v.y*2<v.n?'b':'n';if(c===null)c=k;if(k!==c||t>=40){const e=t>=40?40:t-.25;h+=`<rect x="${X(a)}" y="${sy}" width="${X(e)-X(a)+1}" height="${sh}" fill="${c==='a'?'var(--a)':c==='b'?'var(--b)':'var(--mute)'}" fill-opacity=".45"/>`;a=e;c=k}}}
+ h+=`</g><rect x="${m.l}" y="${sy}" width="${pw}" height="${sh}" rx="14" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ for(let t=10;t<=40;t+=5)h+=`<text x="${X(t)}" y="${sy+sh+22}" text-anchor="middle">${t}°</text>`;
+ h+=`<text x="${m.l+pw/2}" y="${H-6}" text-anchor="middle" style="fill:var(--mute)">Το χρώμα της μπάρας δείχνει τι θα έλεγε ο Μπιπ</text>`;
+ const nbs=P.hl===cur?knn(cur).map(o=>o.p):[],st={};
+ [...P.pts].sort((a,b)=>a.t-b.t).forEach(p=>{const b=Math.round(p.t/2),i=st[b]=(st[b]||0)+1,x=X(p.t),y=Math.max(84,sy-22-(i-1)*30);
+  if(nbs.includes(p))h+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#ffcc29" stroke-width="5"/>`;
+  h+=p.l?`<circle cx="${x}" cy="${y}" r="10" fill="var(--a)" stroke="var(--ink)" stroke-width="2.5"/>`:`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="4" fill="var(--b)" stroke="var(--ink)" stroke-width="2.5"/>`});
+ const x=X(cur);h+=`<circle cx="${x}" cy="${sy+sh/2}" r="17" fill="#ffcc29" stroke="#16193a" stroke-width="3"/><text x="${x}" y="${sy+sh/2+5}" text-anchor="middle" style="font:700 14px Commissioner,sans-serif;fill:#16193a;stroke:none">${cur}°</text>`;
+ plot.innerHTML=h;
+}
+const setT=t=>{t1.value=t;$('#tv').textContent=t+'°';draw1()};
+const lbl=p=>`${p.t}° (${p.l?'παραλία':'σπίτι'})`;
+$('#ask1').addEventListener('click',()=>{
+ const t=+t1.value,el=$('#say1');P.asks++;P.hl=t;draw1();
+ if(!P.pts.length){el.innerHTML=`<b>Δεν έχω ιδέα!</b> Δεν μου έχεις δείξει καμία μέρα. Χωρίς δεδομένα δεν μπορώ να μάθω τίποτα.`;return}
+ const {nb,y,n}=vote(t);
+ const ans=y*2>n?'<b style="color:var(--a)">Ναι, πάμε παραλία!</b>':y*2<n?'<b style="color:var(--b)">Όχι, μένουμε σπίτι.</b>':'<b>Μισές-μισές, δεν ξέρω!</b>';
+ el.innerHTML=`${t}°: ${ans}<br><span class="small">${n===1?'Η πιο κοντινή μέρα που ξέρω':'Οι '+n+' πιο κοντινές μέρες που ξέρω'}: ${nb.map(o=>lbl(o.p)).join(', ')}. Τις κύκλωσα με κίτρινο.</span>`;
+ if(P.asks>=3&&P.adds>=2)earn('s1');
+});
+const teach=l=>{const t=+t1.value;P.pts.push({t,l});P.adds++;P.hl=null;draw1();$('#say1').innerHTML=`Το έμαθα: στους ${t}° ${l?'πήγατε παραλία':'μείνατε σπίτι'}. Τώρα ξέρω ${P.pts.length} μέρες.`;if(P.asks>=3&&P.adds>=2)earn('s1')};
+$('#yes1').addEventListener('click',()=>teach(1));$('#no1').addEventListener('click',()=>teach(0));
+t1.addEventListener('input',()=>{P.hl=null;setT(+t1.value)});
+fig1.addEventListener('click',e=>{const r=fig1.getBoundingClientRect(),t=Math.round(10+(e.clientX-r.left-G.m.l)/G.pw*30);P.hl=null;setT(Math.min(40,Math.max(10,t)))});
+$('#mist').addEventListener('click',()=>{P.pts.push({t:33,l:0});P.hl=null;setT(33);$('#say1').innerHTML='Έβαλα μια μέρα με 33° που λέει «μείναμε σπίτι». Μάλλον είναι λάθος! Ρώτα με τώρα για 33°.'});
+$('#clr1').addEventListener('click',()=>{P.pts=[];P.hl=null;draw1();$('#say1').textContent='Ξέχασα όλες τις μέρες! Ρώτα με κάτι.'});
+$('#rst1').addEventListener('click',()=>{reset1();draw1();$('#say1').textContent='Θυμάμαι ξανά τις αρχικές 11 μέρες.'});
+const ro1=new ResizeObserver(draw1);ro1.observe(fig1);
+
+/* ---------- Σταθμός 2: αναγνώριση σχεδίων ---------- */
+const N=10,pad=$('#pad');let cur=Array(N*N).fill(0),erase=false,painting=false,guesses=0,added=0;
+pad.innerHTML=Array.from({length:N*N},(_,i)=>`<div class="px" data-i="${i}"></div>`).join('');
+const cells=[...pad.children];
+const mk=f=>Array.from({length:N*N},(_,i)=>f(i%N,Math.floor(i/N))?1:0);
+const circ=(c,r)=>mk((x,y)=>Math.abs(Math.hypot(x-c,y-c)-r)<.7);
+const cross=(a,b)=>mk((x,y)=>x>=a&&x<=b&&y>=a&&y<=b&&(x===y||x+y===a+b));
+const CL={names:['Κύκλος','Γραμμή','Χ'],ex:[]};
+const seed2=()=>[[circ(4.5,3.6),circ(4.5,2.6)],[mk((x,y)=>y===5&&x>0&&x<9),mk((x,y)=>x===y&&x>0&&x<9),mk((x,y)=>x===4&&y>0&&y<9)],[cross(1,8),cross(2,7)]];
+CL.ex=seed2();
+function paint(e){const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!pad.contains(el)||el.dataset.i==null)return;const i=+el.dataset.i;cur[i]=erase?0:1;el.classList.toggle('on',!!cur[i])}
+pad.addEventListener('pointerdown',e=>{painting=true;try{pad.setPointerCapture(e.pointerId)}catch(_){}paint(e);e.preventDefault()});
+pad.addEventListener('pointermove',e=>{if(painting)paint(e)});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>painting=false));
+const setTool=er=>{erase=er;$('#pen').setAttribute('aria-pressed',!er);$('#eras').setAttribute('aria-pressed',er)};
+$('#pen').addEventListener('click',()=>setTool(false));$('#eras').addEventListener('click',()=>setTool(true));
+const wipe=()=>{cur.fill(0);cells.forEach(c=>c.classList.remove('on'))};
+$('#wipe').addEventListener('click',wipe);
+function feat(g){
+ let sx=0,sy=0,n=0;g.forEach((v,i)=>{if(v){sx+=i%N;sy+=Math.floor(i/N);n++}});if(!n)return null;
+ const dx=Math.round(4.5-sx/n),dy=Math.round(4.5-sy/n),c=Array(N*N).fill(0),o=Array(N*N).fill(0);
+ g.forEach((v,i)=>{const x=i%N+dx,y=Math.floor(i/N)+dy;if(v&&x>=0&&x<N&&y>=0&&y<N)c[y*N+x]=1});
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X>=0&&X<N&&Y>=0&&Y<N)s+=c[Y*N+X]*(i||j?1:2)}o[y*N+x]=s}
+ return o;
+}
+const cos=(a,b)=>{let d=0,p=0,q=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];p+=a[i]*a[i];q+=b[i]*b[i]}return p&&q?d/Math.sqrt(p*q):0};
+const thumb=g=>`<svg viewBox="0 0 10 10">${g.map((v,i)=>v?`<rect x="${i%N}" y="${Math.floor(i/N)}" width="1" height="1" fill="var(--c)"/>`:'').join('')}</svg>`;
+function renderCls(){
+ $('#classes').innerHTML=CL.names.map((n,k)=>`<div class="cls"><input type="text" id="cn${k}" value="${esc(n)}" aria-label="Όνομα ομάδας ${k+1}" maxlength="16"><div class="small" style="margin-top:6px">${CL.ex[k].length} παραδείγματα</div><div class="thumbs">${CL.ex[k].map((g,j)=>`<button data-k="${k}" data-j="${j}" aria-label="Σβήσε παράδειγμα">${thumb(g)}</button>`).join('')}</div><button class="btn" data-add="${k}">Αποθήκευσε το σχέδιο εδώ</button></div>`).join('');
+}
+$('#classes').addEventListener('input',e=>{const k=+e.target.id.slice(2);if(e.target.id.startsWith('cn'))CL.names[k]=e.target.value||'Ομάδα '+(k+1)});
+$('#classes').addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]'),t=e.target.closest('[data-j]');
+ if(a){const k=+a.dataset.add;if(!cur.some(v=>v)){$('#say2').textContent='Το πλέγμα είναι άδειο. Ζωγράφισε κάτι πρώτα!';return}CL.ex[k].push(cur.slice());added++;$('#say2').textContent=`Το έμαθα! Τώρα ξέρω ${CL.ex[k].length} παραδείγματα για «${CL.names[k]}».`;wipe();renderCls()}
+ else if(t){CL.ex[+t.dataset.k].splice(+t.dataset.j,1);renderCls()}
+});
+$('#guess').addEventListener('click',()=>{
+ const f=feat(cur);if(!f){$('#say2').textContent='Ζωγράφισε πρώτα κάτι στο πλέγμα!';$('#bars').innerHTML='';return}
+ const sc=CL.ex.map(ex=>ex.reduce((m,g)=>Math.max(m,cos(f,feat(g)||f.map(()=>0))),0));
+ const best=sc.indexOf(Math.max(...sc)),srt=[...sc].sort((a,b)=>b-a);
+ $('#bars').innerHTML=sc.map((s,k)=>`<div class="bar"><span>${esc(CL.names[k])}</span><span><i style="width:${Math.round(s*100)}%;${k===best?'':'opacity:.4'}"></i></span><em>${Math.round(s*100)}%</em></div>`).join('');
+ const sure=srt[0]-srt[1]>.12;guesses++;
+ $('#say2').innerHTML=srt[0]<.2?'Δεν μοιάζει με τίποτα που ξέρω. Μάθε μου τι είναι!':`Νομίζω ότι είναι <b>${esc(CL.names[best])}</b>. ${sure?'Είμαι αρκετά σίγουρος.':'Δεν είμαι σίγουρος, δώσε μου κι άλλα παραδείγματα!'}<br><span class="small">Τα ποσοστά δείχνουν πόσο μοιάζει με το πιο κοντινό παράδειγμα κάθε ομάδας.</span>`;
+ if(added>=2&&guesses>=2)earn('s2');
+});
+renderCls();
+
+/* ---------- Σταθμός 3: πρόβλεψη επόμενης λέξης ---------- */
+const DEF3=`καλή νύχτα και όνειρα γλυκά
+καλή όρεξη σε όλους
+καλή επιτυχία στο διαγώνισμα
+καλή νύχτα μαμά
+πάμε για παγωτό μετά το σχολείο
+πάμε για ποδήλατο το απόγευμα
+πάμε στην παραλία το σαββατοκύριακο
+πάμε για παγωτό το απόγευμα
+θα σε πάρω τηλέφωνο το απόγευμα
+θα σε δω στο σχολείο αύριο
+θα έρθω σπίτι σου αύριο
+σε αγαπώ πολύ μαμά
+σε αγαπώ πολύ μπαμπά
+χρόνια πολλά και να είσαι πάντα χαρούμενη
+αύριο έχουμε γυμναστική στο σχολείο
+αύριο έχουμε διαγώνισμα στα μαθηματικά`;
+const tok=s=>s.toLocaleLowerCase('el').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);
+let M=new Map(),U=new Map(),picks=0;
+function train(){
+ M=new Map();U=new Map();let n=0;
+ $('#corpus').value.split('\n').forEach(l=>{const w=tok(l);if(!w.length)return;n++;['^',...w].forEach((a,i,arr)=>{const b=arr[i+1];if(b){if(!M.has(a))M.set(a,new Map());M.get(a).set(b,(M.get(a).get(b)||0)+1);U.set(b,(U.get(b)||0)+1)}})});
+ $('#stat3').textContent=`Ο Μπιπ ξέρει ${n} προτάσεις και ${U.size} διαφορετικές λέξεις.`;suggest();
+}
+function ctx(){const v=$('#txt').value,w=tok(v),ends=!v||/\s$/.test(v);return ends?{prev:w.at(-1)||'^',part:''}:{prev:w.at(-2)||'^',part:w.at(-1)||''}}
+function suggest(){
+ const {prev,part}=ctx(),m=M.get(prev);
+ let c=m?[...m].filter(([w])=>w.startsWith(part)).sort((a,b)=>b[1]-a[1]):[];
+ if(c.length<3&&part)c=c.concat([...U].filter(([w])=>w.startsWith(part)&&!c.some(x=>x[0]===w)).sort((a,b)=>b[1]-a[1]));
+ c=c.slice(0,3);
+ $('#sugg').innerHTML=[0,1,2].map(i=>c[i]?`<button type="button" data-w="${esc(c[i][0])}">${esc(c[i][0])}</button>`:'<button type="button" disabled></button>').join('');
+ const why=$('#why');
+ if(m&&!part){const all=[...m].sort((a,b)=>b[1]-a[1]).slice(0,5);why.innerHTML=`${prev==='^'?'Στην αρχή μιας πρότασης':'Μετά τη λέξη <code>'+esc(prev)+'</code>'} ο Μπιπ έχει δει: ${all.map(([w,k])=>`<code>${esc(w)}</code> ${k} ${k===1?'φορά':'φορές'}`).join(', ')}. Προτείνει πρώτη αυτή που είδε πιο συχνά.`}
+ else if(part)why.innerHTML=`Γράφεις <code>${esc(part)}</code>… Ο Μπιπ ψάχνει λέξεις που ξέρει και ξεκινούν έτσι.`;
+ else why.innerHTML=`Ο Μπιπ δεν έχει δει ποτέ τι ακολουθεί τη λέξη <code>${esc(prev)}</code>, γι' αυτό δεν έχει πρόταση. Πρόσθεσέ τη στα δεδομένα του!`;
+}
+$('#txt').addEventListener('input',suggest);
+$('#sugg').addEventListener('click',e=>{const w=e.target.dataset?.w;if(!w)return;const inp=$('#txt'),v=inp.value,{part}=ctx();inp.value=(part?v.slice(0,v.length-part.length):v.replace(/\s*$/,v?' ':''))+w+' ';picks++;suggest();inp.focus();if(picks>=5)earn('s3')});
+$('#cmp').addEventListener('submit',e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;const d=document.createElement('div');d.className='msg out';d.textContent=v;$('#chat').append(d);$('#chat').scrollTop=1e6;$('#txt').value='';suggest()});
+$('#learn').addEventListener('click',()=>{train();toast('Ο Μπιπ ξαναδιάβασε τις προτάσεις!')});
+$('#rst3').addEventListener('click',()=>{$('#corpus').value=DEF3;train()});
+$('#corpus').value=DEF3;train();
+
+/* ---------- Σταθμός 4: εφαρμογές ---------- */
+const D=[
+ {n:'Τηλεπικοινωνίες',c:'var(--b)',i:'<path d="M12 11v10M8 21h8M7.5 6.5a6 6 0 0 0 0 9M16.5 6.5a6 6 0 0 1 0 9M4.5 3.5a10 10 0 0 0 0 15M19.5 3.5a10 10 0 0 1 0 15"/><circle cx="12" cy="11" r="1.8"/>',p:'Προτείνει λέξεις, μεταφράζει, πετάει τα μηνύματα-απάτες στα ανεπιθύμητα.',d:'Εκατομμύρια μηνύματα και κλήσεις.',f:'Την επόμενη λέξη, αν ένα μήνυμα είναι απάτη.'},
+ {n:'Υγεία',c:'var(--a)',i:'<path d="M3 12h4l2-4 3 8 2-4h7"/>',p:'Βοηθά γιατρούς να βρίσκουν σημάδια ασθένειας σε ακτινογραφίες. Ο γιατρός αποφασίζει.',d:'Χιλιάδες εικόνες με τη διάγνωση γιατρών.',f:'Πού πρέπει να κοιτάξει προσεκτικά ο γιατρός.'},
+ {n:'Μεταφορές',c:'#e88a00',i:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14"/><circle cx="8.5" cy="20" r="1.6"/><circle cx="15.5" cy="20" r="1.6"/>',p:'Χάρτες που βρίσκουν τον πιο γρήγορο δρόμο, φανάρια που προσαρμόζονται, αυτοκίνητα που βλέπουν πεζούς.',d:'Θέσεις αυτοκινήτων, κάμερες, αισθητήρες.',f:'Πότε θα φτάσεις, πού θα έχει κίνηση.'},
+ {n:'Ψυχαγωγία',c:'#8a4dff',i:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',p:'Προτείνει ταινίες και τραγούδια, κάνει πιο έξυπνους τους αντιπάλους στα παιχνίδια.',d:'Τι είδες, τι άκουσες, τι προσπέρασες.',f:'Τι θα σου αρέσει μετά.'},
+ {n:'Περιβάλλον',c:'var(--c)',i:'<path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14z"/><path d="M5 19l8-8"/>',p:'Βελτιώνει την πρόγνωση καιρού, εντοπίζει πυρκαγιές από δορυφόρο, μετρά ζώα που κινδυνεύουν.',d:'Δορυφορικές εικόνες, αισθητήρες, μετρήσεις καιρού.',f:'Πού μπορεί να ξεσπάσει φωτιά, πόσο θα βρέξει.'}];
+const ic=(x,s=30)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${x}</svg>`;
+$('#domains').innerHTML=D.map(d=>`<div class="dom"><div class="ic" style="background:${d.c}">${ic(d.i)}</div><h3>${d.n}</h3><p>${d.p}</p><dl><dt>Μαθαίνει από</dt><dd>${d.d}</dd><dt>Προβλέπει</dt><dd>${d.f}</dd></dl></div>`).join('');
+const Q=[
+ ['Γράφεις «καλή» και το κινητό σού προτείνει «νύχτα».',0,'Έμαθε από εκατομμύρια μηνύματα ποια λέξη ακολουθεί συνήθως. Το ίδιο έκανες στον Σταθμό 3!'],
+ ['Ένα μήνυμα «Κέρδισες κινητό! Πάτα εδώ» πάει μόνο του στα ανεπιθύμητα.',0,'Είδε χιλιάδες μηνύματα-απάτες και αναγνωρίζει το μοτίβο τους.'],
+ ['Ένα πρόγραμμα κοιτάζει μια ακτινογραφία και δείχνει στη γιατρό ένα σημείο να προσέξει.',1,'Εκπαιδεύτηκε με χιλιάδες ακτινογραφίες, όπως εσύ με τα σχέδια στον Σταθμό 2.'],
+ ['Το ρολόι του παππού ειδοποιεί όταν ο καρδιακός παλμός είναι ασυνήθιστος.',1,'Ξέρει πώς είναι ο «κανονικός» παλμός και προσέχει ό,τι δεν ταιριάζει στο μοτίβο.'],
+ ['Ο χάρτης λέει «θα φτάσεις σε 17 λεπτά, έχει κίνηση στη λεωφόρο».',2,'Μαθαίνει από τα αυτοκίνητα που περνούν και προβλέπει πόσο θα αργήσεις.'],
+ ['Ένα λεωφορείο χωρίς οδηγό σταματά επειδή είδε πεζό στη διάβαση.',2,'Οι κάμερές του εκπαιδεύτηκαν με εκατομμύρια φωτογραφίες ανθρώπων στον δρόμο.'],
+ ['Η εφαρμογή μουσικής σού φτιάχνει λίστα με τραγούδια που μάλλον θα σου αρέσουν.',3,'Βλέπει τι ακούς εσύ και τι ακούνε άλλοι με παρόμοια γούστα.'],
+ ['Ο αντίπαλος στο βιντεοπαιχνίδι μαθαίνει τις κινήσεις σου και αλλάζει τακτική.',3,'Βρίσκει μοτίβα στο πώς παίζεις και προβλέπει την επόμενη κίνησή σου.'],
+ ['Δορυφόρος εντοπίζει καπνό σε δάσος πριν τον δει κάποιος από το έδαφος.',4,'Εκπαιδεύτηκε με εικόνες από φωτιές και αναγνωρίζει τα πρώτα σημάδια.'],
+ ['Κάμερες στη θάλασσα αναγνωρίζουν και μετράνε θαλάσσιες χελώνες.',4,'Βοηθά τους επιστήμονες να προστατεύουν ζώα που κινδυνεύουν.']];
+let qi=0,qs=0,qa=false;
+function showQ(){
+ const fb=$('#qfb');qa=false;$('#qnext').hidden=true;fb.hidden=true;
+ if(qi>=Q.length){$('#qn').textContent='Τέλος κουίζ';$('#qt').textContent=`Βρήκες ${qs} από τις ${Q.length}!`;fb.hidden=false;fb.textContent=qs>=8?'Τέλεια! Ξέρεις πού κρύβεται η ΤΝ.':'Πολύ καλά! Μπορείς να ξαναπαίξεις για καλύτερο σκορ.';$('#picks').innerHTML='<button class="btn big" id="qagain">Παίξε ξανά</button>';earn('s4');return}
+ $('#qn').textContent=`Ερώτηση ${qi+1} από ${Q.length} · Σκορ ${qs}`;$('#qt').textContent=Q[qi][0];
+ $('#picks').innerHTML=D.map((d,k)=>`<button class="btn" data-q="${k}"><span class="dot" style="background:${d.c}"></span>${d.n}</button>`).join('');
+}
+$('#picks').addEventListener('click',e=>{
+ if(e.target.id==='qagain'){qi=0;qs=0;showQ();return}
+ const b=e.target.closest('[data-q]');if(!b||qa)return;qa=true;const k=+b.dataset.q,ok=k===Q[qi][1];if(ok)qs++;
+ b.classList.add(ok?'ok':'no');if(!ok)$(`[data-q="${Q[qi][1]}"]`).classList.add('ok');
+ const fb=$('#qfb');fb.hidden=false;fb.innerHTML=`<b>${ok?'Σωστά!':'Όχι ακριβώς: '+D[Q[qi][1]].n+'.'}</b> ${Q[qi][2]}`;$('#qnext').hidden=false;
+});
+$('#qnext').addEventListener('click',()=>{qi++;showQ()});
+showQ();
+
+/* ---------- Σταθμός 5: μύθοι ---------- */
+const MY=[
+ ['Η ΤΝ σκέφτεται και νιώθει όπως ένας άνθρωπος.',0,'Βρίσκει μοτίβα σε δεδομένα. Δεν έχει συναισθήματα, ούτε καταλαβαίνει τον κόσμο όπως εσύ.'],
+ ['Αν τα δεδομένα έχουν λάθη, η ΤΝ θα κάνει λάθη.',1,'Το είδες στον Σταθμό 1: τα λάθος παραδείγματα μπέρδεψαν τον Μπιπ.'],
+ ['Η ΤΝ δεν κάνει ποτέ λάθος, γιατί είναι υπολογιστής.',0,'Κάνει λάθη συχνά. Γι\' αυτό τον τελευταίο λόγο τον έχει πάντα ένας άνθρωπος.'],
+ ['Αν ένα ρομπότ είδε μόνο κόκκινα μήλα, μπορεί να μην καταλάβει ότι το πράσινο μήλο είναι μήλο.',1,'Η ΤΝ ξέρει μόνο ό,τι της δείξαμε. Χρειάζεται ποικιλία στα παραδείγματα.'],
+ ['Δεν πειράζει να γράφω τη διεύθυνση και το τηλέφωνό μου σε ένα chatbot.',0,'Τα προσωπικά σου στοιχεία μένουν ιδιωτικά. Αν δεν είσαι σίγουρη, ρώτα πρώτα τους γονείς σου.'],
+ ['Οι άνθρωποι αποφασίζουν τι θα μάθει μια ΤΝ και πώς θα χρησιμοποιηθεί.',1,'Ακριβώς όπως αποφάσισες εσύ τι θα μάθει ο Μπιπ. Γι\' αυτό χρειάζονται καλοί εκπαιδευτές.']];
+const MA={};
+function renderMy(){
+ $('#myths').innerHTML=MY.map(([s,t,x],i)=>{const a=MA[i];return `<div class="myth"><p class="s">${s}</p><div class="row" style="margin:0"><button class="btn" data-m="${i}" data-v="0" ${a!=null?'disabled':''}>Μύθος</button><button class="btn" data-m="${i}" data-v="1" ${a!=null?'disabled':''}>Αλήθεια</button></div>${a!=null?`<div class="ans"><b style="background:${a===t?'var(--c)':'var(--a)'}">${a===t?'Σωστά':'Όχι'}</b>Είναι ${t?'αλήθεια':'μύθος'}. ${x}</div>`:''}</div>`}).join('');
+}
+$('#myths').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MA[+b.dataset.m]=+b.dataset.v;renderMy();if(Object.keys(MA).length===MY.length)earn('s5')});
+renderMy();
+
+/* ---------- Δίπλωμα ---------- */
+const nm=$('#nm'),who=$('#who');
+const setWho=()=>{who.textContent=S.name.trim()||'…………'};
+nm.value=S.name;setWho();
+nm.addEventListener('input',()=>{S.name=nm.value;save();setWho()});
+$('#dd').textContent='Ημερομηνία: '+new Date().toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'});
+renderBadges();
+}
+</script>
+</body>
+</html>
